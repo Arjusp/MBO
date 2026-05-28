@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sreeam kl</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background particles */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(100,180,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(100,180,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(64,120,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse-orb 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse-orb {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+  }
+
+  /* Main container */
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    z-index: 10;
+    position: relative;
+  }
+
+  /* Icon area */
+  .icon-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Rotating ring */
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-top-color: #4080ff;
+    border-right-color: rgba(64,128,255,0.3);
+    animation: spin 1.8s linear infinite;
+  }
+  .ring2 {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    border-bottom-color: #00d4aa;
+    border-left-color: rgba(0,212,170,0.3);
+    animation: spin 2.4s linear infinite reverse;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* File transfer SVG icon */
+  .transfer-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  /* Floating file dots */
+  .dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4080ff;
+    animation: float-dot 2s ease-in-out infinite;
+  }
+  .dot:nth-child(1) { top: 20px; left: 30px; animation-delay: 0s; background: #4080ff; }
+  .dot:nth-child(2) { top: 30px; left: 50px; animation-delay: 0.4s; background: #00d4aa; }
+  .dot:nth-child(3) { top: 25px; right: 30px; animation-delay: 0.8s; background: #a64dff; }
+
+  @keyframes float-dot {
+    0%   { transform: translateY(0) scale(1); opacity: 0.9; }
+    50%  { transform: translateY(-12px) scale(1.3); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 0.9; }
+  }
+
+  /* Progress bar under icon */
+  .progress-track {
+    width: 160px;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #4080ff, #00d4aa);
+    animation: progress-anim 2.5s ease-in-out infinite;
+    transform-origin: left;
+  }
+  @keyframes progress-anim {
+    0%   { width: 0%; }
+    70%  { width: 100%; }
+    100% { width: 100%; opacity: 0; }
+  }
+
+  /* Name text */
+  .name {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #fff;
+    text-transform: lowercase;
+    position: relative;
+  }
+  .name span {
+    background: linear-gradient(135deg, #4080ff, #00d4aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Sub label */
+  .sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: blink 2.5s steps(1) infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* HOLD BUTTON */
+  .hold-area {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .hold-btn {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(64,128,255,0.35);
+    background: rgba(64,128,255,0.07);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+
+  .hold-btn svg { pointer-events: none; }
+  .hold-btn-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    pointer-events: none;
+  }
+
+  /* Circular progress for hold */
+  .hold-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .hold-circle-bg {
+    fill: none;
+    stroke: rgba(64,128,255,0.12);
+    stroke-width: 3;
+  }
+  .hold-circle-fill {
+    fill: none;
+    stroke: url(#holdGrad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 408;
+    transition: stroke-dashoffset 0.05s linear;
+  }
+
+  .hold-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.12em;
+    text-align: center;
+  }
+
+  /* Unlock screen */
+  .unlock-screen {
+    position: fixed;
+    inset: 0;
+    background: #0a0a0f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .unlock-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .unlock-icon { font-size: 3rem; animation: pop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .unlock-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+  .unlock-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.15em;
+  }
+  .back-btn {
+    margin-top: 20px;
+    padding: 10px 28px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 99px;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+  /* Confetti burst */
+  .particle {
+    position: fixed;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  /* Entry animation */
+  .main { animation: fade-up 0.8s ease both; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow-orb"></div>
+
+<div class="main">
+  <!-- Icon -->
+  <div class="icon-wrap">
+    <div class="ring"></div>
+    <div class="ring2"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+
+    <svg class="transfer-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fileGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4080ff"/>
+          <stop offset="100%" stop-color="#00d4aa"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Left file -->
+      <g id="fileLeft">
+        <rect x="6" y="16" width="24" height="30" rx="3" fill="rgba(64,128,255,0.15)" stroke="#4080ff" stroke-width="1.2"/>
+        <path d="M11 26h14M11 31h14M11 36h9" stroke="#4080ff" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+        <path d="M24 16v7h6" stroke="#4080ff" stroke-width="1.2" fill="none"/>
+      </g>
+
+      <!-- Right file -->
+      <g id="fileRight">
+        <rect x="42" y="26" width="24" height="30" rx="3" fill="rgba(0,212,170,0.15)" stroke="#00d4aa" stroke-width="1.2"/>
+        <path d="M47 36h14M47 41h14M47 46h9" stroke="#00d4aa" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+        <path d="M60 26v7h6" stroke="#00d4aa" stroke-width="1.2" fill="none"/>
+      </g>
+
+      <!-- Arrow right -->
+      <g id="arrowRight">
+        <line x1="31" y1="31" x2="41" y2="31" stroke="url(#fileGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <polyline points="38,28 41,31 38,34" stroke="url(#fileGrad)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Arrow left -->
+      <g id="arrowLeft">
+        <line x1="41" y1="41" x2="31" y2="41" stroke="url(#fileGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <polyline points="34,38 31,41 34,44" stroke="url(#fileGrad)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Moving data dots -->
+      <circle id="movDot1" cx="36" cy="31" r="2.5" fill="#4080ff" opacity="0">
+        <animate attributeName="cx" values="31;41" dur="1.2s" repeatCount="indefinite" begin="0s"/>
+        <animate attributeName="opacity" values="0;1;1;0" dur="1.2s" repeatCount="indefinite" begin="0s"/>
+      </circle>
+      <circle id="movDot2" cx="36" cy="41" r="2.5" fill="#00d4aa" opacity="0">
+        <animate attributeName="cx" values="41;31" dur="1.2s" repeatCount="indefinite" begin="0.6s"/>
+        <animate attributeName="opacity" values="0;1;1;0" dur="1.2s" repeatCount="indefinite" begin="0.6s"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-track">
+    <div class="progress-fill"></div>
+  </div>
+
+  <!-- Name -->
+  <div class="name"><span>sreeam kl</span></div>
+  <div class="sub">● transferring ●</div>
+
+  <!-- Hold area -->
+  <div class="hold-area">
+    <div class="hold-btn" id="holdBtn">
+      <svg class="hold-svg" viewBox="0 0 140 140">
+        <defs>
+          <linearGradient id="holdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4080ff"/>
+            <stop offset="100%" stop-color="#00d4aa"/>
+          </linearGradient>
+        </defs>
+        <circle class="hold-circle-bg" cx="70" cy="70" r="65"/>
+        <circle class="hold-circle-fill" id="holdCircle" cx="70" cy="70" r="65"/>
+      </svg>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M16 4C10 4 6 8 6 14v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V14c0-6-4-10-10-10z" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" fill="none"/>
+        <circle cx="16" cy="17" r="3" fill="rgba(255,255,255,0.5)"/>
+        <line x1="16" y1="17" x2="16" y2="22" stroke="rgba(255,255,255,0.5)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div class="hold-btn-text" id="holdBtnText">HOLD 10s</div>
+    </div>
+    <div class="hold-label">hold to unlock</div>
+  </div>
+</div>
+
+<!-- Unlock screen -->
+<div class="unlock-screen" id="unlockScreen">
+  <div class="unlock-icon">🔓</div>
+  <div class="unlock-title">Access Granted</div>
+  <div class="unlock-sub">welcome, sreeam kl</div>
+  <button class="back-btn" onclick="resetHold()">← back</button>
+</div>
+
+<script>
+  const btn = document.getElementById('holdBtn');
+  const circle = document.getElementById('holdCircle');
+  const label = document.getElementById('holdBtnText');
+  const unlockScreen = document.getElementById('unlockScreen');
+  const circumference = 2 * Math.PI * 65; // ~408
+
+  let holdTimer = null;
+  let holdStart = null;
+  let holding = false;
+  let elapsed = 0;
+  const HOLD_DURATION = 10000;
+
+  function startHold() {
+    if (holding) return;
+    holding = true;
+    holdStart = Date.now() - elapsed;
+    tickHold();
+  }
+
+  function tickHold() {
+    if (!holding) return;
+    elapsed = Date.now() - holdStart;
+    const progress = Math.min(elapsed / HOLD_DURATION, 1);
+    const offset = circumference * (1 - progress);
+    circle.style.strokeDashoffset = offset;
+    const secs = Math.ceil((HOLD_DURATION - elapsed) / 1000);
+    label.textContent = secs > 0 ? `HOLD ${secs}s` : 'UNLOCKING';
+
+    if (progress >= 1) {
+      unlock();
+      return;
+    }
+    holdTimer = requestAnimationFrame(tickHold);
+  }
+
+  function stopHold() {
+    holding = false;
+    cancelAnimationFrame(holdTimer);
+    // slowly reset
+    elapsed = 0;
+    circle.style.transition = 'stroke-dashoffset 0.5s ease';
+    circle.style.strokeDashoffset = circumference;
+    label.textContent = 'HOLD 10s';
+    setTimeout(() => { circle.style.transition = ''; }, 500);
+  }
+
+  function unlock() {
+    holding = false;
+    cancelAnimationFrame(holdTimer);
+    spawnParticles();
+    setTimeout(() => {
+      unlockScreen.classList.add('visible');
+    }, 200);
+  }
+
+  function resetHold() {
+    unlockScreen.classList.remove('visible');
+    elapsed = 0;
+    circle.style.strokeDashoffset = circumference;
+    label.textContent = 'HOLD 10s';
+  }
+
+  // Touch & mouse events
+  btn.addEventListener('mousedown', startHold);
+  btn.addEventListener('touchstart', e => { e.preventDefault(); startHold(); }, { passive: false });
+  btn.addEventListener('mouseup', stopHold);
+  btn.addEventListener('mouseleave', stopHold);
+  btn.addEventListener('touchend', stopHold);
+  btn.addEventListener('touchcancel', stopHold);
+
+  // Confetti
+  function spawnParticles() {
+    const colors = ['#4080ff','#00d4aa','#a64dff','#ff6b6b','#ffd93d'];
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.left = (30 + Math.random() * 40) + 'vw';
+      p.style.top = '50vh';
+      const angle = (Math.random() * 360) * Math.PI / 180;
+      const dist = 80 + Math.random() * 180;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist;
+      p.style.transition = `transform ${0.6 + Math.random() * 0.8}s cubic-bezier(0,0,0.2,1), opacity 1s ease`;
+      document.body.appendChild(p);
+      requestAnimationFrame(() => {
+        p.style.transform = `translate(${tx}px, ${ty}px) scale(0)`;
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 1800);
+    }
+  }
+</script>
+</body>
+</html>
